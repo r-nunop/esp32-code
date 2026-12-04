@@ -1,0 +1,13 @@
+{
+  "lsp": {
+    "clangd": {
+      "binary": {
+        "path": "/home/josepepito/.espressif/tools/esp-clang/16.0.1-fe4f10a80/bin/clangd",
+        "arguments": [
+          "--compile-commands-dir=build",
+          "--query-driver=/home/josepepito/.espressif/tools/**/*"
+        ]
+      }
+    }
+  }
+}
