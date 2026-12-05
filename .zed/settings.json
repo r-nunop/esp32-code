@@ -2,10 +2,10 @@
   "lsp": {
     "clangd": {
       "binary": {
-        "path": "/home/josepepito/.espressif/tools/esp-clang/16.0.1-fe4f10a80/bin/clangd",
+        "path": "clangd",
         "arguments": [
-          "--compile-commands-dir=build",
-          "--query-driver=/home/josepepito/.espressif/tools/**/*"
+          "--compile-commands-dir=/home/josepepito/Projects/esp32-code/4d-genie-lcd/build",
+          "--query-driver=/home/josepepito/.espressif/tools/**/*",
         ]
       }
     }
