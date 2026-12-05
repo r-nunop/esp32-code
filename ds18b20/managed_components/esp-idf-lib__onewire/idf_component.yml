@@ -1,0 +1,19 @@
+dependencies:
+  esp-idf-lib/esp_idf_lib_helpers:
+    version: '*'
+description: Bit-banging 1-Wire driver
+discussion: https://github.com/esp-idf-lib/core/discussions
+documentation: https://esp-idf-lib.github.io/onewire/
+files:
+  exclude:
+  - docs/**/*
+issues: https://github.com/esp-idf-lib/onewire/issues
+license: MIT
+maintainers:
+- Ruslan V. Uss (@UncleRus) <unclerus@gmail.com>
+repository: git://github.com/esp-idf-lib/onewire.git
+repository_info:
+  commit_sha: 6c8aa9cb584012e3a8b5e8c12765d26cf1a6fa48
+  path: .
+url: https://github.com/esp-idf-lib/core
+version: 1.2.1

@@ -1,0 +1,19 @@
+---
+name: onewire
+description: Bit-banging 1-Wire driver
+version: 1.2.1
+groups:
+  - common
+code_owners: UncleRus
+depends:
+  - driver
+  - freertos
+  - log
+  - esp_idf_lib_helpers
+thread_safe: no
+license: MIT
+copyrights:
+  - name: zeroday
+    year: 2016
+  - name: UncleRus
+    year: 2016
