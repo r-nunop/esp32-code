@@ -9,7 +9,6 @@
     "clangd.path": "/home/josepepito/.espressif/tools/esp-clang/16.0.1-fe4f10a809/esp-clang/bin/clangd",
     "clangd.arguments": [
       "--background-index",
-      "--query-driver=**",
-      "--compile-commands-dir=/home/josepepito/Projects/esp32-code/4d-genie-lcd/main/build"
+      "--compile-commands-dir=/home/josepepito/Projects/esp32-code/4d-genie-lcd/build"
     ]
 }

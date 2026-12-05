@@ -1,15 +1,18 @@
 #include <stdint.h>
-#include <stdio.h>
 
 #include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <driver/uart.h>
 #include <driver/gpio.h>
-#include <sys/types.h>
+#include <esp_err.h>
+#include <esp_log.h>
 
 #define UART_PORT_NUM UART_NUM_1
 #define UART_TX_PIN GPIO_NUM_44
 #define UART_RX_PIN GPIO_NUM_1
 #define UART_BAUD_RATE 9600
+
+#define BUTTON_WIDGET_DIR 0x06
 
 static const char *TAG = "4D-GENIE-LCD";
 
@@ -28,21 +31,33 @@ void configure_uart(void)
    ESP_ERROR_CHECK(uart_set_pin(UART_PORT_NUM, UART_TX_PIN, UART_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 }
 
-esp_err_t read_data(void)
+esp_err_t read_data(uint8_t *data, size_t size)
 {
-
-    return ESP_OK;
+    int result = uart_read_bytes(UART_PORT_NUM, data, size, pdMS_TO_TICKS(100));
+    return result >= 0 ? ESP_OK : ESP_FAIL;
 }
 
-esp_err_t write_data(u_int8_t data)
+esp_err_t write_data(uint8_t data)
 {
-    
-    return ESP_OK;
+    int result = uart_write_bytes(UART_PORT_NUM, &data, 1);
+    return result >= 0 ? ESP_OK : ESP_FAIL;
 }
 
 
 
 void app_main(void)
 {
+    uint8_t data[128] = {0};
     configure_uart();
+
+    while (1) {
+      int placeholder = 1;
+      int length = uart_read_bytes(
+          UART_PORT_NUM, data, sizeof(data) - placeholder, pdMS_TO_TICKS(100));
+      if (length > 0) {
+        data[length] = '\0';
+        ESP_LOGI(TAG, "Received %d bytes: %s", length, data);
+      }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
 }

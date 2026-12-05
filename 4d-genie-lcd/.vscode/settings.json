@@ -1,3 +1,5 @@
 {
-    "idf.currentSetup": "/home/josepepito/.espressif/v5.3.6/esp-idf"
+    "idf.currentSetup": "/home/josepepito/.espressif/v5.3.6/esp-idf",
+    "idf.port": "/dev/ttyACM0",
+    "idf.flashType": "JTAG"
 }
