@@ -8,11 +8,10 @@
 #include <esp_log.h>
 
 #define UART_PORT_NUM UART_NUM_1
-#define UART_TX_PIN GPIO_NUM_44
-#define UART_RX_PIN GPIO_NUM_1
+#define UART_TX_PIN GPIO_NUM_26
+#define UART_RX_PIN GPIO_NUM_27
 #define UART_BAUD_RATE 9600
 
-#define BUTTON_WIDGET_DIR 0x06
 
 static const char *TAG = "4D-GENIE-LCD";
 
@@ -56,8 +55,8 @@ void app_main(void)
           UART_PORT_NUM, data, sizeof(data) - placeholder, pdMS_TO_TICKS(100));
       if (length > 0) {
         data[length] = '\0';
-        ESP_LOGI(TAG, "Received %d bytes: %s", length, data);
+        ESP_LOGI(TAG, "Received %d bytes: %2s", length, data);
       }
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }

@@ -1,0 +1,8 @@
+#define BUTTON_WIDGET_DIR "0x06"
+#define BUTTON_WIDGET_NUM 3
+#define LED_WIDGET_DIR "0x0E"
+#define LED_WIDGET_NUM 4
+#define THERMOMETER_DIR "0x12"
+#define LED_DIGITS_DIR "0x0F"
+#define STR_WIDGET_NUM "0x11"
+
