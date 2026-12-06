@@ -1,2 +1,2 @@
-idf_component_register(SRCS "4d-genie-lcd.c"
+idf_component_register(SRCS "visi-genie.c"
                     INCLUDE_DIRS ".")
