@@ -57,6 +57,5 @@ void app_main(void)
         data[length] = '\0';
         ESP_LOGI(TAG, "Received %d bytes: %2s", length, data);
       }
-        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }

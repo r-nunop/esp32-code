@@ -1,0 +1,1 @@
+Basic implementation of Genie Protocol for 4d_systems [ViSi-Genie Communication Protocol](https://resources.4dsystems.com.au/manuals/workshop4/visi-genie/#object-summary), for 4DSystems LCD displays. 
