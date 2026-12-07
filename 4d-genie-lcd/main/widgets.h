@@ -16,9 +16,10 @@
 
 struct widget {
     u_int8_t dir;   //direction of the widget to reference
-    int num;        //number of widgets present on the screen 
+    int num;        //number of widgets referenced 
 };
 
+/* Widget Type enumeration to make an array of widgets */
 enum widget_idx {IDX_BUTTON, IDX_LED, IDX_THERMO, IDX_DIGIT, IDX_STR, WIDGET_COUNT};
 
 void init_widgets(struct widget *w); 
