@@ -1,7 +1,5 @@
 #include <sys/types.h>
 
-#define MAX_WIDGETS 5
-
 /* Widget identifiers */
 #define BUTTON_WIDGET_DIR 0x06
 #define LED_WIDGET_DIR 0x0E
@@ -20,6 +18,8 @@ struct widget {
     u_int8_t dir;   //direction of the widget to reference
     int num;        //number of widgets present on the screen 
 };
+
+enum widget_idx {IDX_BUTTON, IDX_LED, IDX_THERMO, IDX_DIGIT, IDX_STR, WIDGET_COUNT};
 
 void init_widgets(struct widget *w); 
 

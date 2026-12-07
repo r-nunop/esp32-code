@@ -8,3 +8,4 @@
 
 void configure_uart(void);
 esp_err_t read_data(uint8_t *data, size_t size, int *out_size);
+esp_err_t write_frame(const uint8_t *frame, size_t len);

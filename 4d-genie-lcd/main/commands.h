@@ -1,6 +1,7 @@
 #include <esp_err.h>
 #include <sys/types.h>
-#include <wchar.h>
+
+#include "widgets.h"
 
 /* Maximun of commands implemented */
 #define MAX_COMMANDS 6
@@ -20,4 +21,10 @@ struct command {
     u_int8_t chksum;            //Checksum byte            
 };
 
-esp_err_t write(struct command *c); 
+esp_err_t genie_write(struct command *c, struct widget *w);
+
+esp_err_t genie_read();
+
+void genie_set_temp(struct command *c, struct widget *w);
+
+void genie_set_str(struct command *c, struct widget *w, char *str);
