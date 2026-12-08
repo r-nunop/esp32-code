@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
@@ -40,6 +41,28 @@ static void check_ack(const char *test_name)
     }
 }
 
+void genie_raw_rx_probe(const uint8_t *frame, size_t frame_len) {
+    uint8_t rx_buf[32];
+
+    // 1. Limpia bytes residuales acumulados durante el arranque
+    uart_flush_input(UART_PORT_NUM);
+
+    // 2. Envia la trama de prueba (por ejemplo, WRITE_OBJ)
+    int written = uart_write_bytes(UART_PORT_NUM, frame, frame_len);
+    ESP_LOGI(TAG, "Bytes enviados: %d", written);
+
+    // 3. Lee respuesta cruda con timeout de 500 ms
+    int len = uart_read_bytes(UART_PORT_NUM, rx_buf, sizeof(rx_buf), pdMS_TO_TICKS(500));
+    if (len > 0) {
+        ESP_LOGI(TAG, "Respuesta cruda (%d bytes):", len);
+        ESP_LOG_BUFFER_HEX(TAG, rx_buf, len);
+    } else if (len == 0) {
+        ESP_LOGW(TAG, "Timeout: 0 bytes recibidos (revisa TX/RX, GND o pines)");
+    } else {
+        ESP_LOGW(TAG, "Error en uart_read_bytes: %d", len);
+    }
+}
+
 void app_main(void)
 {
     uart_mutex = xSemaphoreCreateMutex();
@@ -56,6 +79,14 @@ void app_main(void)
 
     ESP_LOGI(TAG, "Esperando arranque de la pantalla (3 s)...");
     vTaskDelay(pdMS_TO_TICKS(3000));
+    
+    // Ejemplo 1: trama fija en pila (termometro = 25)
+    const uint8_t thermo_frame[] = {0x01, 0x12, 0x00, 0x00, 0x19, 0x09};
+    genie_raw_rx_probe(thermo_frame, sizeof(thermo_frame));
+
+    // Ejemplo 2: trama fija WRITE_STR con texto "OK"
+    const uint8_t str_frame[] = {0x02, 0x00, 0x02, 'O', 'K', 0x04};
+    genie_raw_rx_probe(str_frame, sizeof(str_frame));
 
     /* --- PRUEBA 1: Termometro (WRITE_OBJ) --- */
     genie_command cmd;

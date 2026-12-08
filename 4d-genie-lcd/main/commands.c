@@ -1,5 +1,3 @@
-#pragma once
-
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -10,7 +8,6 @@
 #include <freertos/semphr.h>
 
 #include "commands.h"
-#include "freertos/projdefs.h"
 #include "widgets.h"
 #include "uart_config.h"
 
@@ -211,7 +208,7 @@ esp_err_t genie_read(genie_command *c)
 
 esp_err_t genie_set_temp(genie_command *c, struct widget *w, int n, u_int16_t temp)
 {
-    if(temp < 0 || c == NULL || w == NULL || temp > 65535 || n < 0 || n <= w[IDX_THERMO].num)
+    if(c == NULL || w == NULL || n < 0 || n >= w[IDX_THERMO].num)
     {
         return ESP_ERR_INVALID_ARG;
     }
@@ -224,6 +221,8 @@ esp_err_t genie_set_temp(genie_command *c, struct widget *w, int n, u_int16_t te
     c->obj_3    = (uint8_t)((temp >> 8) & 0xFF);
     c->obj_4    = (uint8_t)((temp << 8) & 0xFF);  
     c->chksum   = validate_checksum(*c); 
+
+    return ESP_OK; 
 }
 
 esp_err_t genie_set_str(genie_command *c, struct widget *w, int n, char *str)
@@ -245,4 +244,6 @@ esp_err_t genie_set_str(genie_command *c, struct widget *w, int n, char *str)
     c->obj_2    = strlen(str);
     c->s        = str; 
     c->chksum   = validate_checksum(*c);
+
+    return ESP_OK;
 }
