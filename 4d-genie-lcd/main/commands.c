@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <esp_err.h>
@@ -181,7 +182,7 @@ esp_err_t genie_read(genie_command *c)
 
 void genie_set_temp(genie_command *c, struct widget *w, int n, int temp)
 {
-    if(temp < 0)
+    if(temp < 0 || c == NULL || w == NULL)
     {
         return;
     }
@@ -190,7 +191,7 @@ void genie_set_temp(genie_command *c, struct widget *w, int n, int temp)
 
     c->cmd_code = READ_OBJ; 
     c->obj_1    = w[IDX_THERMO].dir; 
-    if(n > w[IDX_THERMO].num)
+    if(n > w[IDX_THERMO].num || n < 0)
     {
         return;
     }
@@ -204,7 +205,7 @@ void genie_set_temp(genie_command *c, struct widget *w, int n, int temp)
 
 void genie_set_str(genie_command *c, struct widget *w, int n, char *str)
 {
-    if(str == NULL)
+    if(str == NULL || c == NULL || w == NULL)
     {
         return; 
     } 
@@ -213,7 +214,7 @@ void genie_set_str(genie_command *c, struct widget *w, int n, char *str)
 
     c->cmd_code = WRITE_STR; 
 
-    if(n > w[IDX_STR].num)
+    if(n > w[IDX_STR].num || n < 0)
     {
         return;
     }
@@ -221,8 +222,11 @@ void genie_set_str(genie_command *c, struct widget *w, int n, char *str)
     {
         c->obj_1    = n;
     }
-
-    c->obj_2 = strlen(str);
-    memcpy(c->s, str, strlen(str) + 1); 
-    c->chksum = validate_checksum(*c);
+    if(strlen(str) <= 255)
+    {
+       return;  
+    }
+    c->obj_2    = strlen(str);
+    c->s        = str; 
+    c->chksum   = validate_checksum(*c);
 }
