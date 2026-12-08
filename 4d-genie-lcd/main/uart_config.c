@@ -20,10 +20,10 @@ void configure_uart(void)
 
 esp_err_t read_data(uint8_t *data, size_t size, int *out_size)
 {
-    // if (!data || !out_size || size == 0)
-    // {
-    //    return ESP_ERR_INVALID_SIZE;
-    // }
+    if (!data || !out_size || size == 0)
+    {
+       return ESP_ERR_INVALID_SIZE;
+    }
 
     int result = uart_read_bytes(UART_PORT_NUM, data, size, pdMS_TO_TICKS(100));
     
@@ -33,6 +33,7 @@ esp_err_t read_data(uint8_t *data, size_t size, int *out_size)
         return ESP_FAIL;
     }
     
+    *out_size = result;
     return ESP_OK;
 }
 

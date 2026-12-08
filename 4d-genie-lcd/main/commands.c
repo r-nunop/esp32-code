@@ -1,14 +1,16 @@
+#pragma once
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <esp_err.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 
 #include "commands.h"
-#include "freertos/idf_additions.h"
 #include "freertos/projdefs.h"
-#include "portmacro.h"
 #include "widgets.h"
 #include "uart_config.h"
 
@@ -94,18 +96,45 @@ esp_err_t write_obj_command(genie_command *c)
         return ESP_ERR_INVALID_ARG;
     }
 
+    if(uart_mutex == NULL)
+    {
+        return ESP_ERR_INVALID_STATE;
+    }
+
     c->chksum = validate_checksum(*c);
 
-    u_int8_t frame[6] = {
+    if(xSemaphoreTake(uart_mutex, pdMS_TO_TICKS(100)) != pdTRUE)
+    {
+        return ESP_ERR_TIMEOUT; 
+    }
+
+    esp_err_t err;
+
+    if(c->cmd_code == READ_OBJ)
+    {
+        uint8_t frame[4] = {
+            c->cmd_code, 
+            c->obj_1, 
+            c->obj_2, 
+            c->chksum
+        };
+        err = write_frame(frame, sizeof(frame)); 
+    }
+    else 
+    {
+        u_int8_t frame[6] = {
         c->cmd_code,
         c->obj_1,
         c->obj_2, 
         c->obj_3, 
         c->obj_4, 
         c->chksum
-    };
+        };
+        err = write_frame(frame, sizeof(frame)); 
+    }
 
-    return write_frame(frame, sizeof(frame));
+    xSemaphoreGive(uart_mutex);
+    return err;
 }
 
 esp_err_t genie_write(genie_command *c)
@@ -180,52 +209,39 @@ esp_err_t genie_read(genie_command *c)
     return ESP_OK;
 }
 
-void genie_set_temp(genie_command *c, struct widget *w, int n, int temp)
+esp_err_t genie_set_temp(genie_command *c, struct widget *w, int n, u_int16_t temp)
 {
-    if(temp < 0 || c == NULL || w == NULL)
+    if(temp < 0 || c == NULL || w == NULL || temp > 65535 || n < 0 || n <= w[IDX_THERMO].num)
     {
-        return;
+        return ESP_ERR_INVALID_ARG;
     }
 
     memset(c, 0, sizeof(*c));
 
-    c->cmd_code = READ_OBJ; 
+    c->cmd_code = WRITE_OBJ; 
     c->obj_1    = w[IDX_THERMO].dir; 
-    if(n > w[IDX_THERMO].num || n < 0)
-    {
-        return;
-    }
-    else 
-    {
-        c->obj_2    = n;
-    }
-
-    c->chksum = validate_checksum(*c); 
+    c->obj_2    = (u_int8_t)n;
+    c->obj_3    = (uint8_t)((temp >> 8) & 0xFF);
+    c->obj_4    = (uint8_t)((temp << 8) & 0xFF);  
+    c->chksum   = validate_checksum(*c); 
 }
 
-void genie_set_str(genie_command *c, struct widget *w, int n, char *str)
+esp_err_t genie_set_str(genie_command *c, struct widget *w, int n, char *str)
 {
-    if(str == NULL || c == NULL || w == NULL)
+    if(str == NULL || c == NULL || w == NULL || n >= w[IDX_STR].num || n < 0)
     {
-        return; 
+        return ESP_ERR_INVALID_ARG; 
     } 
+
+    if(strlen(str) > 255)
+    {
+       return ESP_ERR_INVALID_ARG;  
+    }
 
     memset(c, 0, sizeof(*c)); 
 
     c->cmd_code = WRITE_STR; 
-
-    if(n > w[IDX_STR].num || n < 0)
-    {
-        return;
-    }
-    else 
-    {
-        c->obj_1    = n;
-    }
-    if(strlen(str) <= 255)
-    {
-       return;  
-    }
+    c->obj_1    = n;
     c->obj_2    = strlen(str);
     c->s        = str; 
     c->chksum   = validate_checksum(*c);

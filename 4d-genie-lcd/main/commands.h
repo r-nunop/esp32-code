@@ -1,3 +1,5 @@
+#pragma once 
+
 #include <esp_err.h>
 #include <sys/types.h>
 
@@ -30,6 +32,6 @@ esp_err_t genie_write(genie_command *c); // Writes and send the command to the s
 
 esp_err_t genie_read(genie_command *c); // Reads the screen and gets the data on the command 
 
-void genie_set_temp(genie_command *c, struct widget *w, int n, int temp); // Sets the temperature of the widget thermometer 
+esp_err_t genie_set_temp(genie_command *c, struct widget *w, int n, u_int16_t temp); // Sets the temperature of the widget thermometer 
 
-void genie_set_str(genie_command *c, struct widget *w, int n, char *str); // Sets the string of the widget string 
+esp_err_t genie_set_str(genie_command *c, struct widget *w, int n, char *str); // Sets the string of the widget string 
